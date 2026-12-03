@@ -372,3 +372,4 @@ input[type=range] { width: 100%; accent-color: var(--accent-c, var(--accent)); }
   .layout-aside { grid-template-columns: 1fr; }
   .card { box-shadow: none; break-inside: avoid; }
 }
+a.tab { text-decoration: none; display: inline-flex; align-items: center; }

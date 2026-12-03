@@ -18,6 +18,16 @@ Alternativ über GitHub Pages veröffentlichen, damit die Klasse einen Link nutz
 
 Eigene Aufgaben (z. B. aus dem Arbeitsbuch) lassen sich über „Eigene Aufgabe erstellen“ oder im Simulator anlegen. Antworten und Fortschritt werden nur lokal im Browser gespeichert.
 
+## OPV-Lab (`opv.html`)
+
+Animation zum **Operationsverstärker mit äußerer Beschaltung**, erreichbar über den Reiter „🔺 OPV“:
+
+- **Spannungsfolger** und **nicht-invertierender Verstärker** als Live-Schaltplan: Leitungsfarbe zeigt das Potenzial, Punkte zeigen den Strom durch R<sub>1</sub>/R<sub>2</sub>, Zählpfeile mit Messwerten (U<sub>E</sub>, U<sub>D</sub>, U<sub>N</sub>, U<sub>A</sub>)
+- **Zeitlupe des Regelvorgangs**: Nach einem Sprung von U<sub>E</sub> sieht man, wie U<sub>A</sub> nachläuft, bis U<sub>N</sub> = U<sub>P</sub> und U<sub>D</sub> ≈ 0 ist; dazu ein Regelkreis-Blockschaltbild mit den 4 Schritten (vergleichen, verstärken, zurückmelden, Gleichgewicht)
+- **Schalter S** trennt die Rückführung → der OPV läuft an die Aussteuergrenze (Komparator)
+- Gleich- oder Sinusspannung, Oszilloskop, Übertragungskennlinie mit Übersteuerung (±13,5 V), Formeln mit eingesetzten Werten, „goldene Regeln“
+- Weitere Grundschaltungen (z. B. invertierender Verstärker) lassen sich in `js/opv.js` über `CIRCUITS` ergänzen.
+
 ## Beispielaufgabe (getestet)
 
 Spule mit L = 0,4 H und Wicklungswiderstand R = 100 Ω an 230 V / 50 Hz:
@@ -33,3 +43,4 @@ Zeigerdiagramm mit 1 Kästchen ≙ 20 V: U<sub>R</sub> = 7,2 K., U<sub>L</sub> =
 - `js/editor.js` – interaktiver Zeigerdiagramm-Editor
 - `js/tasks.js` – Aufgabensammlung (hier lassen sich weitere Aufgaben ergänzen)
 - `js/app.js` – Oberfläche
+- `opv.html`, `js/opv.js`, `css/opv.css` – OPV-Lab

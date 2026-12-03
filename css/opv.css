@@ -1,0 +1,83 @@
+/* =========================================================
+   OPV-Lab – zusätzliche Styles
+   ========================================================= */
+#opv { max-width: 1440px; margin: 0 auto; padding: 20px clamp(16px, 3vw, 32px) 60px; animation: fade .25s ease; }
+.seg.seg-2 { grid-template-columns: repeat(2, 1fr); }
+.seg-btn[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: -4px; }
+.legend-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .82rem; color: var(--muted); }
+.legend-chips > span { display: inline-flex; align-items: baseline; gap: 0; }
+.legend-chips i { width: 18px; height: 5px; border-radius: 3px; display: inline-block; margin-right: 6px; align-self: center; }
+.legend-chips i.dots { background: repeating-linear-gradient(90deg, var(--c-i) 0 4px, transparent 4px 8px); height: 5px; }
+
+/* Schaltplan */
+.opv-sch { width: 100%; height: auto; display: block; max-width: 900px; margin: 0 auto; overflow: visible; }
+.opv-sch .wire { fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .15s; }
+.opv-sch .sch-gnd { stroke: var(--text); stroke-width: 2.4; fill: none; }
+.opv-sch .sch-dot { fill: var(--text); }
+.opv-loop .sch-dot { fill: var(--muted); }
+.opv-sch .sch-res { fill: var(--card); stroke: var(--text); stroke-width: 2.4; }
+.opv-sch .sch-src { fill: var(--card); stroke: var(--text); stroke-width: 2.4; }
+.opv-sch .sch-srcsym { font-size: 22px; font-weight: 700; fill: var(--c-l); }
+.opv-sch .sch-term { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.opv-body { fill: color-mix(in srgb, var(--accent) 8%, var(--card)); stroke: var(--text); stroke-width: 2.6; stroke-linejoin: round; transition: fill .2s, stroke .2s; }
+.opv-body.sat { fill: var(--bad-soft); stroke: var(--bad); }
+.opv-sign { font-size: 22px; font-weight: 800; fill: var(--text); }
+.sch-lbl { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 800; font-size: 19px; paint-order: stroke; stroke: var(--card-2); stroke-width: 4px; }
+.sch-lbl.small { font-size: 16px; }
+.opv-loop .sch-lbl { stroke: var(--card); }
+.sch-lbl .sub, .sch-val .sub { font-size: .68em; }
+.sch-val { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--card-2); stroke-width: 4px; }
+.sch-val.small { font-size: 13px; }
+.opv-loop .sch-val { stroke: var(--card); }
+.sch-name { font-family: Georgia, serif; font-style: italic; font-weight: 800; font-size: 15px; fill: var(--text); }
+.sch-small { font-size: 12.5px; fill: var(--muted); }
+.sch-tiny { font-size: 11px; fill: var(--muted); }
+.varrow { stroke-width: 1.8; }
+.flow { fill: none; stroke: var(--c-i); stroke-width: 5.5; stroke-linecap: round; stroke-dasharray: 0.1 16; transition: opacity .3s; pointer-events: none; }
+.sch-switch { cursor: pointer; outline: none; }
+.sch-switch:focus-visible rect { stroke: var(--accent); stroke-width: 2; }
+.sch-contact { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.sch-lever { stroke: var(--text); stroke-width: 3; stroke-linecap: round; transition: d .25s; }
+.sch-switch:hover .sch-lever { stroke: var(--accent); }
+
+/* Erklärung */
+.narr { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); min-height: 76px; font-size: .97rem; }
+.narr-tag { display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 800; font-size: .82rem; margin-right: 6px; }
+.narr-tag.ok { background: var(--ok-soft); color: var(--ok); }
+.narr-tag.run { background: var(--accent-soft); color: var(--accent); }
+.narr-tag.warn { background: var(--warn-soft); color: var(--warn); }
+.narr-tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* Regelkreis */
+.grid-loop { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; }
+.opv-loop { width: 100%; height: auto; display: block; }
+.lp-line { fill: none; stroke: var(--muted); stroke-width: 2; }
+.lp-line.cut { stroke: var(--bad); stroke-dasharray: 5 5; opacity: .6; }
+.lp-flow { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.1 14; opacity: 0; transition: opacity .3s; }
+.lp-sum { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.lp-op { font-weight: 800; font-size: 17px; fill: var(--text); }
+.lp-op.small { font-size: 15px; }
+.lp-block { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; transition: fill .2s, stroke .2s; }
+.lp-block.sat { fill: var(--bad-soft); stroke: var(--bad); }
+.lp-btxt { font-weight: 800; font-size: 15px; fill: var(--text); }
+.lp-btxt.small { font-size: 13px; }
+.loop-steps { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: st; }
+.loop-steps li { counter-increment: st; display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; padding: 7px 10px; border-radius: 12px; background: var(--card-2); font-size: .9rem; border: 1.5px solid transparent; transition: background .25s, border-color .25s; }
+.loop-steps li::before { content: counter(st); display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: var(--grid-strong); color: var(--card); font-weight: 800; font-size: .85rem; }
+.loop-steps li.on { border-color: var(--accent); background: var(--accent-soft); }
+.loop-steps li.on::before { background: var(--accent); color: #fff; }
+.loop-steps li[data-s="4"].on { border-color: var(--ok); background: var(--ok-soft); }
+.loop-steps li[data-s="4"].on::before { background: var(--ok); }
+
+/* Diagramme */
+.sat-line { stroke: var(--bad); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: .6; }
+.curve.thin { stroke-width: 2.4; }
+
+/* Regeln */
+.rule { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 9px 12px; background: var(--card-2); border-radius: 12px; margin-bottom: 6px; font-size: .93rem; }
+.rule-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 800; }
+.f-card .info-box { margin-top: 8px; }
+
+@media (max-width: 1100px) { .grid-loop { grid-template-columns: 1fr; } }
+.opv-sch .sch-name .sch-small { font-family: ui-sans-serif, system-ui, sans-serif; font-style: normal; font-weight: 400; }
