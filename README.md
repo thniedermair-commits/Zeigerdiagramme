@@ -33,3 +33,7 @@ Zeigerdiagramm mit 1 Kästchen ≙ 20 V: U<sub>R</sub> = 7,2 K., U<sub>L</sub> =
 - `js/editor.js` – interaktiver Zeigerdiagramm-Editor
 - `js/tasks.js` – Aufgabensammlung (hier lassen sich weitere Aufgaben ergänzen)
 - `js/app.js` – Oberfläche
+
+## NeuroLab (Unterordner `neurolab/`)
+
+Lokales Labor für neuronale Netze mit Live-Visualisierung, läuft per PyTorch auf der Apple-GPU (MPS) eines MacBooks. Start: `cd neurolab && ./start.sh`. Details stehen in [`neurolab/README.md`](neurolab/README.md).
