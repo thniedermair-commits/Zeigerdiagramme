@@ -1,0 +1,1091 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PN-Übergang – interaktiv</title>
+<meta name="description" content="Interaktive Lern-App zum PN-Übergang: Raumladungszone, Diffusionsspannung, Feldstärke, Potential, Bänderdiagramm und Kennlinie in Sperr- und Durchlassrichtung.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236d5dfc'/%3E%3Cpath d='M8 9v14l12-7z' fill='white'/%3E%3Cpath d='M22 9v14' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f4f5fb;
+  --card: #ffffff; --card-2: #f7f7fc;
+  --text: #1b1d2a; --muted: #6b6f85; --line: #e4e5ef;
+  --grid: #eceef5; --axis: #9a9db5;
+  --accent: #6d5dfc; --accent-2: #8b7bff; --accent-soft: #ece9ff;
+  --ok: #16a34a; --ok-soft: #dcfce7; --bad: #dc2626; --bad-soft: #fee2e2; --warn: #b45309; --warn-soft: #fef3c7;
+  --c-p: #e0483e; --c-n: #2f6ff0; --c-p-bg: #fdecea; --c-n-bg: #e8effe; --c-rlz: #f6f2df;
+  --c-field: #8b5cf6; --c-phi: #0f9f6e; --c-cur: #f59e0b; --c-ef: #db2777; --c-metal: #a3a8bb;
+  --shadow: 0 1px 2px rgba(20,20,50,.05), 0 8px 24px rgba(30,30,80,.06);
+  --radius: 18px;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: #0e0f1a; --card: #171a2b; --card-2: #1d2135; --text: #eceefe; --muted: #9da2c0; --line: #2a2f4a;
+  --grid: #222740; --axis: #6b7196;
+  --accent: #8b7bff; --accent-2: #a89dff; --accent-soft: #2a2552;
+  --ok: #4ade80; --ok-soft: #12351f; --bad: #f87171; --bad-soft: #3d1a1d; --warn: #fbbf24; --warn-soft: #3a2c10;
+  --c-p: #ff6b61; --c-n: #64a0ff; --c-p-bg: #3a1f26; --c-n-bg: #1b2747; --c-rlz: #2e2b1f;
+  --c-field: #a78bfa; --c-phi: #34d399; --c-cur: #fbbf24; --c-ef: #f472b6; --c-metal: #5d6380;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; color: var(--text); background: var(--bg); min-height: 100vh;
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+h1, h2, h3 { margin: 0; line-height: 1.25; }
+h2 { font-size: 1.05rem; }
+h3 { font-size: .95rem; margin: 10px 0 4px; }
+p { margin: .4em 0; }
+button, input, select { font: inherit; color: inherit; }
+sub, sup { font-size: .72em; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 14px;
+  padding: 10px clamp(14px, 3vw, 28px); border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(14px);
+}
+.logo { width: 38px; height: 38px; flex-shrink: 0; }
+.brand-name { font-weight: 800; font-size: 1.12rem; }
+.brand-sub { font-size: .75rem; color: var(--muted); margin-top: -2px; }
+.spacer { flex: 1; }
+.icon-btn { border: 1px solid var(--line); background: var(--card); height: 38px; min-width: 38px; border-radius: 11px; cursor: pointer; padding: 0 10px; }
+.icon-btn:hover { border-color: var(--accent); }
+
+main {
+  max-width: 1600px; margin: 0 auto; padding: 18px clamp(12px, 2.4vw, 28px) 50px;
+  display: grid; grid-template-columns: 300px minmax(0, 1fr) 380px; gap: 16px; align-items: start;
+}
+@media (max-width: 1320px) { main { grid-template-columns: 290px minmax(0, 1fr); } .col-info { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } }
+@media (max-width: 860px) { main { grid-template-columns: 1fr; } .col-ctrl { position: static !important; } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.col-ctrl { position: sticky; top: 76px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); min-width: 0; }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.caption { color: var(--muted); font-size: .84rem; margin: 4px 0 0; }
+.muted { color: var(--muted); }
+
+/* Steuerung */
+.modes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.mode-btn {
+  border: 1px solid var(--line); background: var(--card-2); border-radius: 11px; padding: 8px 4px; cursor: pointer;
+  font-weight: 650; font-size: .82rem; line-height: 1.2; transition: background .15s, border-color .15s;
+}
+.mode-btn small { display: block; font-weight: 500; color: var(--muted); font-size: .72rem; }
+.mode-btn:hover { border-color: var(--accent); }
+.mode-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.mode-btn.active small { color: inherit; }
+.mode-btn.brk { grid-column: 1 / -1; font-size: .78rem; padding: 5px; }
+.ctrl { margin-top: 12px; }
+.ctrl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .88rem; }
+.ctrl-top b { font-variant-numeric: tabular-nums; }
+.ctrl-top .lbl { color: var(--muted); }
+input[type=range] { width: 100%; accent-color: var(--accent); margin: 4px 0 0; }
+.u-slider { position: relative; }
+.u-scale { display: flex; justify-content: space-between; font-size: .7rem; color: var(--muted); margin-top: -2px; }
+.u-big { font-size: 1.6rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+select { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2); margin-top: 4px; }
+.checks { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; font-size: .88rem; }
+.checks label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.checks input { accent-color: var(--accent); width: 16px; height: 16px; }
+.btn { border: 1px solid var(--line); background: var(--card-2); border-radius: 10px; padding: 7px 12px; cursor: pointer; font-weight: 600; font-size: .85rem; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+.state-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: .8rem; }
+.st-eq { background: var(--accent-soft); color: var(--accent); }
+.st-fwd { background: var(--ok-soft); color: var(--ok); }
+.st-rev { background: var(--warn-soft); color: var(--warn); }
+.st-brk { background: var(--bad-soft); color: var(--bad); }
+
+canvas { display: block; width: 100%; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .8rem; color: var(--muted); margin-top: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.lg { display: inline-block; width: 12px; height: 12px; }
+.lg-h { border: 2px solid var(--c-p); border-radius: 50%; }
+.lg-e { background: var(--c-n); border-radius: 50%; }
+.lg-a { border: 1.5px solid var(--c-p); border-radius: 2px; position: relative; }
+.lg-d { border: 1.5px solid var(--c-n); border-radius: 2px; }
+.lg-r { background: radial-gradient(circle, #fde047 0 35%, transparent 70%); border-radius: 50%; width: 16px; height: 16px; }
+.lg-f { width: 18px; height: 3px; background: var(--c-field); }
+.lg-c { width: 18px; height: 3px; background: repeating-linear-gradient(90deg, var(--c-cur) 0 5px, transparent 5px 8px); }
+.plots canvas + canvas { margin-top: 2px; }
+
+/* Kenngrößen */
+table.kv { width: 100%; border-collapse: collapse; font-size: .85rem; }
+table.kv th { text-align: left; font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); padding: 10px 0 3px; border-bottom: 1px solid var(--line); }
+table.kv td { padding: 4px 0; border-bottom: 1px dashed var(--line); vertical-align: top; }
+table.kv td.v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 8px; }
+table.kv td .f { display: block; color: var(--muted); font-size: .74rem; }
+table.kv tr.hot td.v { color: var(--accent); }
+
+.explain p { font-size: .9rem; }
+.explain ul { margin: 6px 0; padding-left: 20px; font-size: .9rem; }
+.explain li { margin: 2px 0; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: .82rem; margin-top: 6px; }
+table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 5px 6px; text-align: left; vertical-align: top; }
+table.cmp th { background: var(--card-2); }
+table.cmp .on { background: var(--accent-soft); }
+table.cmp th.on { color: var(--accent); }
+details { margin-top: 8px; }
+details summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.formula { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1rem; }
+.note { font-size: .78rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="11" fill="var(--accent)"/>
+    <rect x="6" y="11" width="14" height="18" fill="#ffb4ae"/><rect x="20" y="11" width="14" height="18" fill="#b6ceff"/>
+    <rect x="16" y="11" width="8" height="18" fill="#fff6cf"/>
+  </svg>
+  <div>
+    <div class="brand-name">PN-Übergang</div>
+    <div class="brand-sub">Raumladungszone · Sperr- und Durchlassrichtung · Kennlinie</div>
+  </div>
+  <div class="spacer"></div>
+  <button class="icon-btn" id="themeBtn" title="Hell/Dunkel umschalten" aria-label="Farbschema umschalten">🌓</button>
+</header>
+
+<main>
+  <!-- ============ Steuerung ============ -->
+  <aside class="col col-ctrl">
+    <section class="card">
+      <div class="card-head"><h2>Äußere Spannung</h2><span id="stateBadge" class="state-badge st-eq">Gleichgewicht</span></div>
+      <div class="modes">
+        <button class="mode-btn" data-mode="rev">Sperr&shy;richtung<small>− an p, + an n</small></button>
+        <button class="mode-btn" data-mode="eq">Ohne Spannung<small>U = 0</small></button>
+        <button class="mode-btn" data-mode="fwd">Durchlass&shy;richtung<small>+ an p, − an n</small></button>
+        <button class="mode-btn brk" data-mode="brk">⚡ Durchbruch zeigen</button>
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="lbl">Spannung U (Anode p gegen Kathode n)</span></div>
+        <div class="u-big" id="uBig">0 V</div>
+        <input type="range" id="uSlider" min="-1000" max="1000" step="1" value="0" aria-label="Spannung U">
+        <div class="u-scale"><span id="uMinLbl">−</span><span>0</span><span id="uMaxLbl">+</span></div>
+        <p class="note">Links: Sperrbereich (fein aufgelöst nahe 0 V) · rechts: Durchlassbereich</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Halbleiter</h2></div>
+      <label class="ctrl-top"><span class="lbl">Material</span></label>
+      <select id="matSel">
+        <option value="Si">Silizium (Si)</option>
+        <option value="Ge">Germanium (Ge)</option>
+        <option value="GaAs">Galliumarsenid (GaAs)</option>
+      </select>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="lbl">Akzeptoren N<sub>A</sub> (p-Seite)</span><b id="naLbl"></b></div>
+        <input type="range" id="naSlider" min="14" max="19" step="0.1" value="16">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="lbl">Donatoren N<sub>D</sub> (n-Seite)</span><b id="ndLbl"></b></div>
+        <input type="range" id="ndSlider" min="14" max="19" step="0.1" value="16">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="lbl">Temperatur T</span><b id="tLbl"></b></div>
+        <input type="range" id="tSlider" min="200" max="450" step="1" value="300">
+      </div>
+      <div class="ctrl">
+        <div class="ctrl-top"><span class="lbl">Fläche A des Übergangs</span><b id="aLbl"></b></div>
+        <input type="range" id="aSlider" min="-2" max="1" step="0.1" value="0">
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="animChk" checked> Ladungsträger animieren</label>
+        <label><input type="checkbox" id="logChk"> Kennlinie logarithmisch (|I|)</label>
+        <label><input type="checkbox" id="zoomChk"> x-Achse an Raumladungszone anpassen</label>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="resetBtn">↺ Standardwerte</button></div>
+    </section>
+  </aside>
+
+  <!-- ============ Visualisierung ============ -->
+  <div class="col col-main">
+    <section class="card">
+      <div class="card-head"><h2>Aufbau, Schaltung und Ladungsträger</h2><span class="muted" id="mainInfo" style="font-size:.85rem"></span></div>
+      <canvas id="mainCv" aria-label="Animation des PN-Übergangs"></canvas>
+      <div class="legend">
+        <span><i class="lg lg-h"></i>Loch (Defektelektron, +)</span>
+        <span><i class="lg lg-e"></i>freies Elektron (−)</span>
+        <span><i class="lg lg-a"></i>Akzeptor-Ion (ortsfest, −)</span>
+        <span><i class="lg lg-d"></i>Donator-Ion (ortsfest, +)</span>
+        <span><i class="lg lg-r"></i>Rekombination / Generation</span>
+        <span><i class="lg lg-f"></i>elektrisches Feld E</span>
+        <span><i class="lg lg-c"></i>techn. Stromrichtung</span>
+      </div>
+    </section>
+
+    <section class="card plots">
+      <div class="card-head"><h2>Verläufe über dem Ort x</h2><span class="muted" style="font-size:.85rem">gleiche x-Achse wie oben · getönt: Raumladungszone</span></div>
+      <canvas id="cvCarr"></canvas>
+      <canvas id="cvRho"></canvas>
+      <canvas id="cvE"></canvas>
+      <canvas id="cvPhi"></canvas>
+      <canvas id="cvBand"></canvas>
+      <p class="caption" id="plotNote"></p>
+    </section>
+  </div>
+
+  <!-- ============ Info ============ -->
+  <div class="col col-info">
+    <section class="card">
+      <div class="card-head"><h2>Kennlinie I(U)</h2><span class="muted" id="ivInfo" style="font-size:.85rem"></span></div>
+      <canvas id="ivCv"></canvas>
+      <p class="caption" id="ivNote"></p>
+    </section>
+
+    <section class="card explain">
+      <div class="card-head"><h2>Was passiert gerade?</h2></div>
+      <div id="explain"></div>
+      <table class="cmp" id="cmpTable">
+        <thead><tr><th></th><th data-c="rev">Sperrrichtung</th><th data-c="eq">U = 0</th><th data-c="fwd">Durchlassrichtung</th></tr></thead>
+        <tbody>
+          <tr><th>Polung</th><td data-c="rev">p an −, n an +</td><td data-c="eq">–</td><td data-c="fwd">p an +, n an −</td></tr>
+          <tr><th>Barriere</th><td data-c="rev">U<sub>D</sub> + |U| (größer)</td><td data-c="eq">U<sub>D</sub></td><td data-c="fwd">U<sub>D</sub> − U (kleiner)</td></tr>
+          <tr><th>RLZ</th><td data-c="rev">breiter</td><td data-c="eq">w<sub>0</sub></td><td data-c="fwd">schmaler</td></tr>
+          <tr><th>Strom</th><td data-c="rev">winziger Sperrstrom −I<sub>S</sub></td><td data-c="eq">0</td><td data-c="fwd">steigt exponentiell</td></tr>
+          <tr><th>Ursache</th><td data-c="rev">Minoritätsträger (Drift)</td><td data-c="eq">Diffusion = Drift</td><td data-c="fwd">Majoritätsträger (Diffusion)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Kenngrößen</h2><span class="muted" style="font-size:.8rem">abrupter Übergang, Schottky-Näherung</span></div>
+      <table class="kv" id="kvTable"></table>
+      <details>
+        <summary>Modell und Näherungen</summary>
+        <p class="note">Abrupter PN-Übergang mit vollständig ionisierten Dotieratomen. Raumladungszone in Verarmungsnäherung (Schottky), Strom nach Shockley (Diffusion) plus Generations-/Rekombinationsstrom in der RLZ. Eigenleitungsdichte n<sub>i</sub>(T) aus effektiven Zustandsdichten und Bandlücke nach Varshni. Durchbruchspannung als Näherung für Lawinen- bzw. Zener-Durchbruch, der Verlauf im Durchbruch ist schematisch. Bahnwiderstände werden vernachlässigt; im Durchlassbereich ist die Spannung deshalb auf etwa 100 mA (bzw. knapp unter U<sub>D</sub>) begrenzt.</p>
+      </details>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* =========================================================
+   Physikalische Konstanten und Materialdaten (Einheiten: cm, V, A, s)
+   ========================================================= */
+const Q = 1.602176634e-19;      // Elementarladung in C
+const KB = 8.617333262e-5;      // Boltzmann-Konstante in eV/K
+const EPS0 = 8.8541878128e-14;  // F/cm
+const MAT = {
+  Si:   { name: 'Silizium',      er: 11.7, Eg0: 1.170, a: 4.73e-4, b: 636, Nc: 2.8e19, Nv: 1.04e19, mun: 1350, mup: 480, tau: 1e-6 },
+  Ge:   { name: 'Germanium',     er: 16.0, Eg0: 0.7437, a: 4.774e-4, b: 235, Nc: 1.04e19, Nv: 6.0e18, mun: 3900, mup: 1900, tau: 1e-6 },
+  GaAs: { name: 'Galliumarsenid', er: 12.9, Eg0: 1.519, a: 5.405e-4, b: 204, Nc: 4.7e17, Nv: 7.0e18, mun: 8500, mup: 400, tau: 1e-8 },
+};
+const DEFAULTS = { mat: 'Si', lNA: 16, lND: 16, T: 300, lA: 0 };
+const P = { ...DEFAULTS, U: 0, anim: true, logIV: false, autoX: false };
+const I_CAP = 0.1; // obere Stromgrenze für die Darstellung (100 mA)
+
+/* ---------- Modell ---------- */
+function buildModel(p) {
+  const m = MAT[p.mat], T = p.T, UT = KB * T;
+  const Eg = m.Eg0 - m.a * T * T / (T + m.b);
+  const f = Math.pow(T / 300, 1.5), Nc = m.Nc * f, Nv = m.Nv * f;
+  const ni = Math.sqrt(Nc * Nv) * Math.exp(-Eg / (2 * UT));
+  const NA = Math.pow(10, p.lNA), ND = Math.pow(10, p.lND);
+  const pp0 = NA / 2 + Math.sqrt(NA * NA / 4 + ni * ni), np0 = ni * ni / pp0;
+  const nn0 = ND / 2 + Math.sqrt(ND * ND / 4 + ni * ni), pn0 = ni * ni / nn0;
+  const UD = UT * Math.log(pp0 * nn0 / (ni * ni));
+  const eps = m.er * EPS0, A = Math.pow(10, p.lA) * 1e-2; // mm² -> cm²
+  const Neff = NA * ND / (NA + ND);
+  const Ueff = U => Math.max(UD - U, UT);
+  const wOf = U => Math.sqrt(2 * eps * Ueff(U) / (Q * Neff));
+  const Dn = m.mun * UT, Dp = m.mup * UT, Ln = Math.sqrt(Dn * m.tau), Lp = Math.sqrt(Dp * m.tau);
+  const jn = Dn / (Ln * NA), jp = Dp / (Lp * ND);
+  const Is = Q * A * ni * ni * (jn + jp);
+  const fracN = jn / (jn + jp); // Anteil des Elektronen-Injektionsstroms
+  const Nmin = Math.min(NA, ND);
+  const UBR = Math.max(2, 60 * Math.pow(Eg / 1.1, 1.5) * Math.pow(Nmin / 1e16, -0.75));
+  const Igen = U => Q * A * ni * wOf(U) / (2 * m.tau);
+  const Ibase = U => Is * Math.expm1(U / UT) + Igen(U) * Math.expm1(U / (2 * UT));
+  const solve = (target, lo, hi) => { for (let i = 0; i < 80; i++) { const mid = (lo + hi) / 2; if (Ibase(mid) < target) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+  const uLimit = UD - 2 * UT;
+  const fwdMax = Ibase(uLimit) > I_CAP ? solve(I_CAP, 0, uLimit) : uLimit;
+  const Imax = Ibase(fwdMax);
+  const US = solve(1e-3, 0, 3); // Schleusenspannung bei 1 mA
+  const Urev = 1.15 * UBR;
+  const Rz = 0.15 * UBR / Imax;
+  function I(U) {
+    if (U >= 0) return Ibase(U);
+    const r = Math.min(-U / UBR, 0.97);
+    let i = Ibase(U) / (1 - Math.pow(r, 4));
+    if (-U > UBR) i -= (-U - UBR) / Rz;
+    return i;
+  }
+  const mech = UBR < 4 * Eg ? 'Zener-Effekt (Tunneleffekt)' : UBR > 6 * Eg ? 'Lawinendurchbruch (Avalanche)' : 'Zener- und Lawineneffekt';
+  return { m, T, UT, Eg, Nc, Nv, ni, NA, ND, pp0, np0, nn0, pn0, UD, eps, A, Neff, Ueff, wOf, Dn, Dp, Ln, Lp, Is, fracN,
+           UBR, Igen, I, fwdMax, Imax, US, Urev, Rz, mech };
+}
+
+/* Zustand bei Spannung U */
+function stateAt(M, U) {
+  const Ue = M.Ueff(U), w = M.wOf(U);
+  const xn = w * M.NA / (M.NA + M.ND), xp = w * M.ND / (M.NA + M.ND);
+  const Emax = Q * M.ND * xn / M.eps;
+  const I = M.I(U);
+  const h = Math.max(1e-4, Math.abs(U) * 1e-4);
+  const dIdU = (M.I(U + h) - M.I(U - h)) / (2 * h);
+  const Cj = M.eps * M.A / w;
+  const Cd = U > 0 ? M.m.tau * M.Is * Math.exp(U / M.UT) / M.UT : 0;
+  let mode = 'eq';
+  if (U > 1e-3) mode = 'fwd'; else if (U < -1e-3) mode = (-U >= M.UBR ? 'brk' : 'rev');
+  return { U, Ue, w, xn, xp, Emax, I, rd: 1 / dIdU, Cj, Cd, mode };
+}
+
+/* Ortsverläufe */
+function profile(M, S, x) {
+  const { xp, xn, Ue } = S, eps = M.eps;
+  let rho = 0, E = 0, phi = 0;
+  if (x < -xp) { phi = 0; }
+  else if (x <= 0) { rho = -Q * M.NA; E = -Q * M.NA * (x + xp) / eps; phi = Q * M.NA * (x + xp) ** 2 / (2 * eps); }
+  else if (x < xn) { rho = Q * M.ND; E = -Q * M.ND * (xn - x) / eps; phi = Ue - Q * M.ND * (xn - x) ** 2 / (2 * eps); }
+  else { phi = Ue; }
+  // Ladungsträgerdichten (Quasi-Fermi-Niveaus in der RLZ konstant)
+  const eU = Math.exp(S.U / M.UT) - 1;
+  let n, p;
+  if (x < -xp) { p = M.pp0; n = M.np0 + M.np0 * eU * Math.exp((x + xp) / M.Ln); }
+  else if (x > xn) { n = M.nn0; p = M.pn0 + M.pn0 * eU * Math.exp(-(x - xn) / M.Lp); }
+  else { n = M.nn0 * Math.exp((phi - Ue) / M.UT); p = M.pp0 * Math.exp(-phi / M.UT); }
+  return { rho, E, phi, n, p };
+}
+
+/* =========================================================
+   Formatierung (deutsch)
+   ========================================================= */
+const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+const sup = s => String(s).split('').map(c => SUP[c] ?? c).join('');
+const num = (v, d = 3) => {
+  if (!isFinite(v)) return '–';
+  return v.toLocaleString('de-DE', { maximumSignificantDigits: d }).replace('-', '−');
+};
+const fix = (v, d = 2) => v.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
+function sci(v, d = 2) {
+  if (v === 0) return '0';
+  if (!isFinite(v)) return '–';
+  const sgn = v < 0 ? '−' : ''; v = Math.abs(v);
+  let e = Math.floor(Math.log10(v)); let mnt = v / 10 ** e;
+  if (+mnt.toFixed(d - 1) >= 10) { mnt /= 10; e++; }
+  const ms = mnt.toLocaleString('de-DE', { maximumFractionDigits: d - 1 });
+  if (e === 0) return sgn + ms;
+  return sgn + (ms === '1' ? '' : ms + '·') + '10' + sup(e);
+}
+const PREF = [[1e-18, 'a'], [1e-15, 'f'], [1e-12, 'p'], [1e-9, 'n'], [1e-6, 'µ'], [1e-3, 'm'], [1, ''], [1e3, 'k'], [1e6, 'M'], [1e9, 'G']];
+function si(v, unit, d = 3) {
+  if (v === 0) return '0 ' + unit;
+  if (!isFinite(v)) return '–';
+  const a = Math.abs(v);
+  let pr = PREF[0];
+  for (const p of PREF) if (a >= p[0] * 0.9995) pr = p;
+  if (a < 1e-18) return sci(v, d) + ' ' + unit;
+  return num(v / pr[0], d) + ' ' + pr[1] + unit;
+}
+const volt = U => (Math.abs(U) >= 10 ? num(U, 3) : Math.abs(U) >= 1 ? fix(U, 2) : fix(U, 3)) + ' V';
+const um = x => si(x * 1e-2, 'm', 3); // x in cm
+
+/* =========================================================
+   Zustand und Steuerung
+   ========================================================= */
+let M = buildModel(P), S = stateAt(M, 0), Lv = 1e-4;
+const $ = id => document.getElementById(id);
+
+function sliderToU(s) {
+  s = +s;
+  if (s >= 0) return M.fwdMax * s / 1000;
+  return -M.Urev * (s / 1000) ** 2;
+}
+function uToSlider(U) {
+  if (U >= 0) return Math.round(1000 * Math.min(U / M.fwdMax, 1));
+  return -Math.round(1000 * Math.sqrt(Math.min(-U / M.Urev, 1)));
+}
+function computeView() {
+  const sFull = stateAt(M, -M.Urev);
+  const s0 = stateAt(M, 0);
+  if (P.autoX) Lv = Math.max(2.4 * Math.max(s0.xp, s0.xn), 1.3 * Math.max(S.xp, S.xn));
+  else Lv = 1.12 * Math.max(sFull.xp, sFull.xn);
+}
+function setU(U, fromSlider) {
+  U = Math.max(-M.Urev, Math.min(M.fwdMax, U));
+  if (Math.abs(U - P.U) > 1e-9) for (const p of parts) if (p.mode !== 'maj') p.mode = 'maj';
+  P.U = U; S = stateAt(M, U);
+  if (!fromSlider) $('uSlider').value = uToSlider(U);
+  computeView();
+  updateAll();
+}
+function rebuild() {
+  const oldNA = M.NA, oldND = M.ND;
+  M = buildModel(P);
+  setU(P.U);
+  if (oldNA !== M.NA || oldND !== M.ND) initParticles();
+}
+
+$('uSlider').addEventListener('input', e => setU(sliderToU(e.target.value), true));
+document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+  const md = b.dataset.mode;
+  if (md === 'eq') setU(0);
+  else if (md === 'fwd') setU(0.96 * M.fwdMax);
+  else if (md === 'rev') setU(-Math.min(5, 0.5 * M.UBR));
+  else if (md === 'brk') setU(-1.07 * M.UBR);
+}));
+$('matSel').addEventListener('change', e => { P.mat = e.target.value; rebuild(); });
+$('naSlider').addEventListener('input', e => { P.lNA = +e.target.value; rebuild(); });
+$('ndSlider').addEventListener('input', e => { P.lND = +e.target.value; rebuild(); });
+$('tSlider').addEventListener('input', e => { P.T = +e.target.value; rebuild(); });
+$('aSlider').addEventListener('input', e => { P.lA = +e.target.value; rebuild(); });
+$('animChk').addEventListener('change', e => { P.anim = e.target.checked; });
+$('logChk').addEventListener('change', e => { P.logIV = e.target.checked; drawIV(); });
+$('zoomChk').addEventListener('change', e => { P.autoX = e.target.checked; computeView(); updateAll(); });
+$('resetBtn').addEventListener('click', () => {
+  Object.assign(P, DEFAULTS);
+  $('matSel').value = P.mat; $('naSlider').value = P.lNA; $('ndSlider').value = P.lND; $('tSlider').value = P.T; $('aSlider').value = P.lA;
+  P.U = 0; rebuild();
+});
+
+/* Farbschema */
+const themeKey = 'pn-theme';
+function applyTheme(t) { document.documentElement.dataset.theme = t; readColors(); updateAll(); }
+$('themeBtn').addEventListener('click', () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem(themeKey, t); } catch (e) {}
+  applyTheme(t);
+});
+let C = {};
+function readColors() {
+  const cs = getComputedStyle(document.documentElement);
+  ['bg', 'card', 'card-2', 'text', 'muted', 'line', 'grid', 'axis', 'accent', 'ok', 'bad', 'warn', 'c-p', 'c-n', 'c-p-bg', 'c-n-bg', 'c-rlz', 'c-field', 'c-phi', 'c-cur', 'c-ef', 'c-metal']
+    .forEach(k => C[k] = cs.getPropertyValue('--' + k).trim());
+}
+
+/* =========================================================
+   Canvas-Hilfen
+   ========================================================= */
+const ML = 74, MR = 74; // gemeinsame x-Ränder aller Ortsdiagramme
+function fitCanvas(cv, h) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth || 600;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px';
+  }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h };
+}
+const FONT = '12px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+const FONTB = '600 12px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+function niceStep(range, count) {
+  const raw = range / count, mag = 10 ** Math.floor(Math.log10(raw)), r = raw / mag;
+  return (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+}
+function ticks(min, max, count) {
+  const st = niceStep(max - min, count), out = [];
+  for (let v = Math.ceil(min / st) * st; v <= max + st * 1e-9; v += st) out.push(Math.abs(v) < st * 1e-9 ? 0 : v);
+  return out;
+}
+function arrow(ctx, x1, y1, x2, y2, head = 8) {
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  ctx.beginPath(); ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - head * Math.cos(a - 0.45), y2 - head * Math.sin(a - 0.45));
+  ctx.lineTo(x2 - head * Math.cos(a + 0.45), y2 - head * Math.sin(a + 0.45));
+  ctx.closePath(); ctx.fill();
+}
+
+/* =========================================================
+   Ortsdiagramme
+   ========================================================= */
+function drawSpatial(cv, h, opt) {
+  const { ctx, w } = fitCanvas(cv, h);
+  ctx.clearRect(0, 0, w, h);
+  const top = 22, bot = opt.xlabels ? 22 : 8, ph = h - top - bot;
+  const X = x => ML + (x + Lv) / (2 * Lv) * (w - ML - MR);
+  const Y = v => top + (1 - (v - opt.ymin) / (opt.ymax - opt.ymin)) * ph;
+  // RLZ-Hintergrund
+  const xl = X(-S.xp), xr = X(S.xn);
+  ctx.fillStyle = C['c-rlz']; ctx.fillRect(xl, top, xr - xl, ph);
+  // Gitter + y-Ticks
+  ctx.font = FONT; ctx.textBaseline = 'middle';
+  ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+  for (const t of opt.yt) {
+    const y = Y(t); if (y < top - 0.5 || y > top + ph + 0.5) continue;
+    ctx.beginPath(); ctx.moveTo(ML, y); ctx.lineTo(w - MR, y); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(opt.yfmt(t), ML - 6, y);
+  }
+  const xt = ticks(-Lv * 1e4, Lv * 1e4, 8);
+  for (const t of xt) {
+    const x = X(t * 1e-4);
+    ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + ph); ctx.stroke();
+    if (opt.xlabels) { ctx.fillStyle = C.muted; ctx.textAlign = 'center'; ctx.fillText(num(t, 3), x, top + ph + 11); }
+  }
+  if (opt.xlabels) { ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.fillText('x in µm', w - MR + 6, top + ph + 11); }
+  // Rahmen, Nulllinie, Übergang
+  ctx.strokeStyle = C.axis; ctx.strokeRect(ML + .5, top + .5, w - ML - MR - 1, ph - 1);
+  if (opt.ymin < 0 && opt.ymax > 0) { ctx.beginPath(); ctx.moveTo(ML, Y(0)); ctx.lineTo(w - MR, Y(0)); ctx.stroke(); }
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = C.axis;
+  [xl, xr].forEach(x => { ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, top + ph); ctx.stroke(); });
+  ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(X(0), top); ctx.lineTo(X(0), top + ph); ctx.stroke(); ctx.setLineDash([]);
+  // Titel
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.font = FONTB; ctx.fillStyle = C.text;
+  ctx.fillText(opt.title, ML, 15);
+  if (opt.sub) { const tw = ctx.measureText(opt.title).width; ctx.font = FONT; ctx.fillStyle = C.muted; ctx.fillText(opt.sub, ML + tw + 10, 15); }
+  // Kurven
+  ctx.save(); ctx.beginPath(); ctx.rect(ML, top, w - ML - MR, ph); ctx.clip();
+  for (const s of opt.series) {
+    ctx.beginPath();
+    s.pts.forEach(([x, v], i) => { const px = X(x), py = Y(Math.max(opt.ymin - (opt.ymax - opt.ymin), Math.min(opt.ymax * 2 - opt.ymin, v))); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    if (s.fill) {
+      ctx.save(); ctx.lineTo(X(s.pts[s.pts.length - 1][0]), Y(0)); ctx.lineTo(X(s.pts[0][0]), Y(0)); ctx.closePath();
+      ctx.globalAlpha = 0.22; ctx.fillStyle = s.fill; ctx.fill(); ctx.restore();
+      ctx.beginPath(); s.pts.forEach(([x, v], i) => { const px = X(x), py = Y(v); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    }
+    ctx.strokeStyle = s.color; ctx.lineWidth = s.width || 2; ctx.setLineDash(s.dash || []); ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+  // rechte Beschriftungen
+  ctx.font = FONTB; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  const used = [];
+  for (const l of (opt.rlabels || [])) {
+    let y = Math.max(top + 6, Math.min(top + ph - 6, Y(l.v)));
+    for (const u of used) if (Math.abs(u - y) < 13) y = u + (y >= u ? 13 : -13);
+    used.push(y);
+    ctx.fillStyle = l.color; ctx.fillText(l.text, w - MR + 6, y);
+  }
+  for (const l of (opt.llabels || [])) {
+    ctx.fillStyle = l.color; ctx.textAlign = l.align || 'left'; ctx.fillText(l.text, X(l.x), Y(l.v));
+  }
+}
+
+function drawPlots() {
+  const N = 600, xs = [];
+  for (let i = 0; i <= N; i++) xs.push(-Lv + 2 * Lv * i / N);
+  // zusätzliche Stützstellen an Kanten
+  xs.push(-S.xp, -S.xp + 1e-12, 0, 1e-12, S.xn - 1e-12, S.xn); xs.sort((a, b) => a - b);
+  const pr = xs.map(x => [x, profile(M, S, x)]);
+
+  // 1) Ladungsträgerdichten (log)
+  const lmin = Math.floor(Math.log10(Math.min(M.np0, M.pn0))) - 1;
+  const lmax = Math.ceil(Math.log10(Math.max(M.pp0, M.nn0))) + 1;
+  const lg = v => Math.log10(Math.max(v, 10 ** (lmin - 3)));
+  const span = lmax - lmin, stp = span > 24 ? 6 : span > 14 ? 4 : 2;
+  const ytL = []; for (let e = Math.ceil(lmin / stp) * stp; e <= lmax; e += stp) ytL.push(e);
+  drawSpatial($('cvCarr'), 150, {
+    title: 'Ladungsträgerdichten n(x), p(x)', sub: 'logarithmisch, in cm⁻³',
+    ymin: lmin, ymax: lmax, yt: ytL, yfmt: e => '10' + sup(e),
+    series: [
+      { pts: pr.map(([x, r]) => [x, lg(r.p)]), color: C['c-p'], width: 2.4 },
+      { pts: pr.map(([x, r]) => [x, lg(r.n)]), color: C['c-n'], width: 2.4 },
+      { pts: [[-Lv, Math.log10(M.ni)], [Lv, Math.log10(M.ni)]], color: C.muted, width: 1.2, dash: [5, 4] },
+    ],
+    rlabels: [
+      { v: lg(M.nn0), text: 'n = n_n0', color: C['c-n'] }, { v: lg(profile(M, S, Lv).p), text: 'p (Minor.)', color: C['c-p'] },
+      { v: Math.log10(M.ni), text: 'nᵢ', color: C.muted },
+    ],
+    llabels: [{ x: -Lv * 0.98, v: lg(M.pp0) + span * 0.06, text: 'p = p_p0 ≈ N_A', color: C['c-p'] },
+              { x: -Lv * 0.98, v: lg(profile(M, S, -Lv).n) + span * 0.07, text: 'n (Minoritätsträger)', color: C['c-n'] }],
+  });
+
+  // 2) Raumladungsdichte
+  const rmax = Q * Math.max(M.NA, M.ND) * 1.18;
+  drawSpatial($('cvRho'), 130, {
+    title: 'Raumladungsdichte ρ(x)', sub: 'in C/cm³ · Ladungen: Q⁻ = Q⁺ = ' + si(Q * M.NA * S.xp * M.A, 'C'),
+    ymin: -rmax, ymax: rmax, yt: ticks(-rmax, rmax, 4), yfmt: v => sci(v, 2),
+    series: [{ pts: pr.map(([x, r]) => [x, r.rho]), color: C.text, width: 1.6, fill: C.accent }],
+    rlabels: [{ v: Q * M.ND, text: '+e·N_D', color: C['c-n'] }, { v: -Q * M.NA, text: '−e·N_A', color: C['c-p'] }],
+  });
+
+  // 3) Feldstärke
+  const Em = S.Emax / 1e3; // kV/cm
+  drawSpatial($('cvE'), 130, {
+    title: 'Elektrische Feldstärke E(x)', sub: 'in kV/cm · |E|max = ' + num(Em, 3) + ' kV/cm (zeigt von n nach p)',
+    ymin: -Em * 1.18, ymax: Em * 0.18, yt: ticks(-Em * 1.18, Em * 0.18, 4), yfmt: v => num(v, 3),
+    series: [{ pts: pr.map(([x, r]) => [x, r.E / 1e3]), color: C['c-field'], width: 2.4, fill: C['c-field'] }],
+    rlabels: [{ v: -Em, text: '−E_max', color: C['c-field'] }],
+  });
+
+  // 4) Potential
+  drawSpatial($('cvPhi'), 130, {
+    title: 'Potential φ(x)', sub: 'in V · Potentialschwelle U_D − U = ' + volt(S.Ue),
+    ymin: -S.Ue * 0.12, ymax: S.Ue * 1.18, yt: ticks(-S.Ue * 0.12, S.Ue * 1.18, 4), yfmt: v => num(v, 3),
+    series: [{ pts: pr.map(([x, r]) => [x, r.phi]), color: C['c-phi'], width: 2.4 }],
+    rlabels: [{ v: S.Ue, text: 'U_D − U', color: C['c-phi'] }, { v: 0, text: '0', color: C.muted }],
+  });
+
+  // 5) Bänderdiagramm (Energie in eV, Bezug: Fermi-Niveau der p-Seite)
+  const EVp = -M.UT * Math.log(M.Nv / M.pp0), ECp = EVp + M.Eg;
+  const EFn = (ECp - S.Ue) - M.UT * Math.log(M.Nc / M.nn0);
+  const EiOff = M.Eg / 2 + 0.5 * M.UT * Math.log(M.Nv / M.Nc);
+  const EC = pr.map(([x, r]) => [x, ECp - r.phi]), EV = pr.map(([x, r]) => [x, ECp - r.phi - M.Eg]);
+  const Ei = pr.map(([x, r]) => [x, ECp - r.phi - M.Eg + EiOff]);
+  const ymaxB = ECp + 0.25 * M.Eg, yminB = ECp - S.Ue - M.Eg - 0.25 * M.Eg;
+  const eq = Math.abs(S.U) < 1e-3;
+  const series = [
+    { pts: EC, color: C['c-n'], width: 2.6 }, { pts: EV, color: C['c-p'], width: 2.6 },
+    { pts: Ei, color: C.muted, width: 1, dash: [2, 4] },
+  ];
+  const rl = [{ v: EC[EC.length - 1][1], text: 'W_L', color: C['c-n'] }, { v: EV[EV.length - 1][1], text: 'W_V', color: C['c-p'] }];
+  if (eq) { series.push({ pts: [[-Lv, 0], [Lv, 0]], color: C['c-ef'], width: 1.8, dash: [7, 4] }); rl.push({ v: 0, text: 'W_F', color: C['c-ef'] }); }
+  else {
+    series.push({ pts: [[-Lv, 0], [S.xn, 0]], color: C['c-ef'], width: 1.8, dash: [7, 4] });
+    series.push({ pts: [[-S.xp, EFn], [Lv, EFn]], color: C['c-ef'], width: 1.8, dash: [2, 3] });
+    rl.push({ v: EFn, text: 'W_F,n', color: C['c-ef'] });
+  }
+  drawSpatial($('cvBand'), 170, {
+    title: 'Energiebänder W(x)', sub: 'in eV · Barriere e·(U_D − U) = ' + num(S.Ue, 3) + ' eV' + (eq ? '' : ' · Abstand der Fermi-Niveaus = e·|U|'),
+    ymin: yminB, ymax: ymaxB, yt: ticks(yminB, ymaxB, 5), yfmt: v => num(v, 3), xlabels: true, series, rlabels: rl,
+    llabels: eq ? [] : [{ x: -Lv * 0.98, v: 0 + (ymaxB - yminB) * 0.05, text: 'W_F,p', color: C['c-ef'] }],
+  });
+
+  $('plotNote').innerHTML = `Diffusionslängen L<sub>n</sub> = ${um(M.Ln)}, L<sub>p</sub> = ${um(M.Lp)} – die injizierten Minoritätsträger klingen also erst weit außerhalb des Bildausschnitts (±${um(Lv)}) ab. ` +
+    (P.autoX ? 'x-Achse passt sich der Raumladungszone an.' : 'Feste x-Achse: Ausschnitt reicht bis zur RLZ-Breite kurz vor dem Durchbruch.');
+}
+
+/* =========================================================
+   Kennlinie
+   ========================================================= */
+function drawIV() {
+  const cv = $('ivCv'); const { ctx, w } = fitCanvas(cv, 320), h = 320;
+  ctx.clearRect(0, 0, w, h);
+  const l = 58, r = 14, t = 14, b = 34, pw = w - l - r, ph = h - t - b;
+  const x0 = l + pw * 0.55; // Nullpunkt
+  const XU = U => U >= 0 ? x0 + U / M.fwdMax * (l + pw - x0) : x0 + U / M.Urev * (x0 - l);
+  const log = P.logIV;
+  const Imax = M.Imax * 1.1;
+  let Y, yt, yfmt;
+  const curve = [];
+  const N = 260;
+  for (let i = 0; i <= N; i++) { const U = -M.Urev * (1 - i / N) ** 2; curve.push([U, M.I(U)]); }
+  for (let i = 1; i <= N; i++) { const U = M.fwdMax * i / N; curve.push([U, M.I(U)]); }
+  if (!log) {
+    const y0 = t + ph * 0.5;
+    Y = I => y0 - I / Imax * (ph * 0.5);
+    yt = ticks(-Imax, Imax, 6); yfmt = v => si(v, 'A', 2);
+  } else {
+    const mins = curve.filter(c => c[0] !== 0).map(c => Math.abs(c[1]));
+    const lo = Math.floor(Math.log10(Math.min(...mins))) - 1, hi = Math.ceil(Math.log10(Imax));
+    Y = I => t + (1 - (Math.log10(Math.max(Math.abs(I), 10 ** (lo - 2))) - lo) / (hi - lo)) * ph;
+    yt = []; const st = (hi - lo) > 12 ? 2 : 1; for (let e = lo; e <= hi; e += st) yt.push(10 ** e);
+    yfmt = v => si(v, 'A', 1);
+  }
+  ctx.font = FONT; ctx.textBaseline = 'middle';
+  // Durchbruchbereich
+  ctx.fillStyle = C['c-rlz']; ctx.fillRect(l, t, XU(-M.UBR) - l, ph);
+  // Gitter
+  for (const v of yt) {
+    const y = Y(v); ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(l, y); ctx.lineTo(l + pw, y); ctx.stroke();
+    ctx.fillStyle = C.muted; ctx.textAlign = 'right'; ctx.fillText(yfmt(v), l - 5, y);
+  }
+  const ux = [...ticks(0, M.fwdMax, 3), ...ticks(-M.Urev, 0, 3).filter(v => v < 0)];
+  ctx.textAlign = 'center';
+  for (const U of ux) { const x = XU(U); ctx.strokeStyle = C.grid; ctx.beginPath(); ctx.moveTo(x, t); ctx.lineTo(x, t + ph); ctx.stroke(); ctx.fillStyle = C.muted; ctx.fillText(num(U, 3), x, t + ph + 11); }
+  ctx.fillText('U in V  (links/rechts unterschiedliche Maßstäbe)', l + pw / 2, t + ph + 26);
+  ctx.strokeStyle = C.axis; ctx.strokeRect(l + .5, t + .5, pw - 1, ph - 1);
+  ctx.beginPath(); ctx.moveTo(x0, t); ctx.lineTo(x0, t + ph); ctx.stroke();
+  if (!log) { ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(l + pw, Y(0)); ctx.stroke(); }
+  // Marken
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = C.bad;
+  let xb = XU(-M.UBR); ctx.beginPath(); ctx.moveTo(xb, t); ctx.lineTo(xb, t + ph); ctx.stroke();
+  ctx.strokeStyle = C.ok;
+  if (M.US < M.fwdMax) { const xs = XU(M.US); ctx.beginPath(); ctx.moveTo(xs, t); ctx.lineTo(xs, t + ph); ctx.stroke(); }
+  ctx.setLineDash([]);
+  ctx.font = FONTB; ctx.textAlign = 'left'; ctx.fillStyle = C.bad; ctx.fillText('−U_BR', xb + 4, t + 10);
+  if (M.US < M.fwdMax) { ctx.fillStyle = C.ok; ctx.textAlign = 'right'; ctx.fillText('U_S', XU(M.US) - 4, t + 10); }
+  ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.font = FONT;
+  ctx.fillText('Durchlass', x0 + 6, t + ph - 10);
+  ctx.textAlign = 'right'; ctx.fillText('Sperrbereich', x0 - 6, log ? t + ph - 10 : Y(0) + 12);
+  ctx.textAlign = 'left'; ctx.fillText('Durchbruch', l + 4, log ? t + 26 : t + ph - 10);
+  // Kurve
+  ctx.save(); ctx.beginPath(); ctx.rect(l, t, pw, ph); ctx.clip();
+  ctx.beginPath(); let first = true;
+  for (const [U, I] of curve) { if (log && U === 0) continue; const px = XU(U), py = Y(I); first ? ctx.moveTo(px, py) : ctx.lineTo(px, py); first = false; }
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 2.6; ctx.stroke(); ctx.lineWidth = 1;
+  ctx.restore();
+  // Arbeitspunkt
+  const ax = XU(S.U), ay = Y(log && Math.abs(S.U) < 1e-6 ? M.Is * 1e-3 : S.I);
+  ctx.setLineDash([3, 3]); ctx.strokeStyle = C['c-cur'];
+  ctx.beginPath(); ctx.moveTo(ax, t + ph); ctx.lineTo(ax, ay); ctx.lineTo(l, ay); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = C['c-cur']; ctx.beginPath(); ctx.arc(ax, ay, 6, 0, 7); ctx.fill();
+  ctx.strokeStyle = C.card; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1;
+
+  $('ivInfo').textContent = `U = ${volt(S.U)} · I = ${si(S.I, 'A')}`;
+  $('ivNote').innerHTML = log
+    ? 'Logarithmische Darstellung von |I|: Im Sperrbereich wird der winzige Sperrstrom sichtbar, im Durchlassbereich die Gerade (exponentieller Anstieg, ca. 60 mV pro Dekade bei 300 K).'
+    : `Linear: Der Sperrstrom (≈ ${si(-M.I(-Math.min(5, M.UBR * 0.5)), 'A')}) ist so klein, dass er auf der Achse liegt. Für den Sperrbereich die logarithmische Darstellung wählen.`;
+}
+
+/* =========================================================
+   Hauptanimation
+   ========================================================= */
+const mainCv = $('mainCv'); const MAIN_H = 392;
+const Y_WIRE = 52, Y_T = 150, Y_B = 296;
+let parts = [], trans = [], flashes = [], tPrev = performance.now(), acc = { inj: 0, gen: 0, tryH: 0, tryE: 0 }, flowOff = 0;
+const countFor = lN => Math.round(16 + 7 * (lN - 14));
+function geom() {
+  const w = mainCv.clientWidth || 700, x0 = ML, x1 = w - MR, half = (x1 - x0) / 2;
+  return { w, x0, x1, half, cx: x0 + half, bu: Math.max(-1, -S.xp / Lv), bn: Math.min(1, S.xn / Lv) };
+}
+function initParticles() {
+  parts = []; trans = []; flashes = [];
+  const g = geom();
+  for (let i = 0; i < countFor(P.lNA); i++) parts.push({ t: 'h', u: -1 + Math.random() * (1 + g.bu) * 0.95, v: Math.random(), vx: 0, vy: 0, mode: 'maj' });
+  for (let i = 0; i < countFor(P.lND); i++) parts.push({ t: 'e', u: g.bn + Math.random() * (1 - g.bn), v: Math.random(), vx: 0, vy: 0, mode: 'maj' });
+}
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp01 = v => Math.max(0, Math.min(1, v));
+
+function respawn(p) {
+  p.mode = 'maj'; p.vx = 0; p.vy = 0; p.v = Math.random();
+  p.u = p.t === 'h' ? -0.99 : 0.99;
+}
+function step(dt, g) {
+  const cryH = Y_B - Y_T - 16, rU = 7 / g.half;
+  const U = S.U;
+  const fwd = U > 1e-3, rev = U < -1e-3;
+  const injLevel = fwd ? clamp01(Math.log10(Math.max(S.I, 1e-30) / (M.Imax * 1e-6)) / 6) : 0;
+  const holeDrift = fwd ? 55 * injLevel : rev ? -4 : 0;
+  // Ereignisse
+  const injRate = 26 * injLevel;
+  acc.inj += injRate * dt;
+  while (acc.inj >= 1) { acc.inj -= 1; inject(Math.random() < M.fracN ? 'e' : 'h', g); }
+  const tryRate = fwd ? 0 : rev ? 0.8 : 2.2;
+  acc.tryH += tryRate * dt; acc.tryE += tryRate * dt;
+  while (acc.tryH >= 1) { acc.tryH -= 1; tryCross('h', g); }
+  while (acc.tryE >= 1) { acc.tryE -= 1; tryCross('e', g); }
+  let genRate = 0;
+  if (rev) genRate = 0.5 + 45 * clamp01((-U - 0.97 * M.UBR) / (0.12 * M.UBR));
+  acc.gen += genRate * dt;
+  while (acc.gen >= 1) { acc.gen -= 1; generate(g); }
+
+  for (const p of parts) {
+    p.vx += (Math.random() - 0.5) * 500 * dt; p.vy += (Math.random() - 0.5) * 500 * dt;
+    p.vx *= 1 - 2 * dt; p.vy *= 1 - 2 * dt;
+    const sp = Math.hypot(p.vx, p.vy); if (sp > 70) { p.vx *= 70 / sp; p.vy *= 70 / sp; }
+    const sgn = p.t === 'h' ? 1 : -1; // Richtung zum Übergang
+    let vx = p.vx;
+    if (p.mode === 'maj') vx += sgn * holeDrift;
+    else if (p.mode === 'inj') vx = sgn * 120;
+    else if (p.mode === 'try') vx = sgn * 80;
+    else if (p.mode === 'back') vx = -sgn * 130;
+    p.u += vx * dt / g.half; p.v += p.vy * dt / cryH;
+    if (p.v < 0) { p.v = 0; p.vy = Math.abs(p.vy); } if (p.v > 1) { p.v = 1; p.vy = -Math.abs(p.vy); }
+    if (p.t === 'h') {
+      if (p.u < -1 + rU) { p.u = -1 + rU; p.vx = Math.abs(p.vx); }
+      if (p.mode === 'maj' && p.u > g.bu - rU) { p.u = g.bu - rU; p.vx = -Math.abs(p.vx) * 0.6; }
+      if (p.mode === 'try' && p.u > p.turn) p.mode = 'back';
+      if (p.mode === 'back' && p.u < g.bu - rU) p.mode = 'maj';
+      if (p.mode === 'inj' && p.u > p.target) recombine(p, g);
+      if (p.u > 1 - rU) recombine(p, g);
+    } else {
+      if (p.u > 1 - rU) { p.u = 1 - rU; p.vx = -Math.abs(p.vx); }
+      if (p.mode === 'maj' && p.u < g.bn + rU) { p.u = g.bn + rU; p.vx = Math.abs(p.vx) * 0.6; }
+      if (p.mode === 'try' && p.u < p.turn) p.mode = 'back';
+      if (p.mode === 'back' && p.u > g.bn + rU) p.mode = 'maj';
+      if (p.mode === 'inj' && p.u < p.target) recombine(p, g);
+      if (p.u < -1 + rU) recombine(p, g);
+    }
+  }
+  // Generierte Ladungsträger (Sperrstrom / Durchbruch)
+  for (const q of trans) {
+    q.age += dt; q.u += q.dir * 140 * dt / g.half; q.v += (Math.random() - 0.5) * 0.02;
+    if ((q.dir < 0 && q.u < g.bu - 0.05) || (q.dir > 0 && q.u > g.bn + 0.05)) q.fade += dt;
+  }
+  trans = trans.filter(q => q.fade < 0.5 && q.u > -1 && q.u < 1);
+  for (const f of flashes) f.age += dt;
+  flashes = flashes.filter(f => f.age < 0.6);
+}
+function nearest(type, mode, refU, pred) {
+  let best = null, bd = 1e9;
+  for (const p of parts) if (p.t === type && p.mode === mode && (!pred || pred(p))) { const d = Math.abs(p.u - refU); if (d < bd) { bd = d; best = p; } }
+  return best;
+}
+function inject(type, g) {
+  const p = nearest(type, 'maj', type === 'h' ? g.bu : g.bn);
+  if (!p) return;
+  p.mode = 'inj';
+  p.target = type === 'h' ? g.bn + 0.04 + Math.random() * (1 - g.bn) * 0.55 : g.bu - 0.04 - Math.random() * (1 + g.bu) * 0.55;
+}
+function tryCross(type, g) {
+  const p = nearest(type, 'maj', type === 'h' ? g.bu : g.bn);
+  if (!p) return;
+  const wU = g.bn - g.bu;
+  p.mode = 'try';
+  p.turn = type === 'h' ? g.bu + wU * rand(0.15, 0.6) : g.bn - wU * rand(0.15, 0.6);
+}
+function recombine(p, g) {
+  // Partner: nächstgelegener Majoritätsträger der anderen Sorte
+  const other = nearest(p.t === 'h' ? 'e' : 'h', 'maj', p.u);
+  flashes.push({ u: p.u, v: p.v, age: 0 });
+  respawn(p);
+  if (other) respawn(other);
+}
+function generate(g) {
+  const u = rand(g.bu, g.bn), v = Math.random();
+  const brk = -S.U >= M.UBR;
+  trans.push({ t: 'e', u, v, dir: 1, age: 0, fade: 0 }, { t: 'h', u, v, dir: -1, age: 0, fade: 0 });
+  flashes.push({ u, v, age: 0, gen: true, brk });
+}
+
+function drawMain(dtRaw) {
+  const { ctx, w } = fitCanvas(mainCv, MAIN_H), h = MAIN_H;
+  const g = geom(); const { x0, x1, half, cx } = g;
+  const X = u => cx + u * half;
+  const cryY = v => Y_T + 8 + v * (Y_B - Y_T - 16);
+  ctx.clearRect(0, 0, w, h);
+  const U = S.U, fwd = U > 1e-3, rev = U < -1e-3;
+  const bL = X(g.bu), bR = X(g.bn);
+
+  // ---- Schaltung ----
+  ctx.lineWidth = 2.5; ctx.strokeStyle = C.muted; ctx.lineJoin = 'round';
+  const wl = x0 - 7, wr = x1 + 7;
+  const batL = cx - 7, batR = cx + 7;
+  ctx.beginPath(); ctx.moveTo(wl, Y_T); ctx.lineTo(wl, Y_WIRE); ctx.lineTo(Math.abs(U) < 1e-3 ? wr : batL, Y_WIRE);
+  if (Math.abs(U) < 1e-3) ctx.lineTo(wr, Y_T); ctx.stroke();
+  if (Math.abs(U) >= 1e-3) {
+    ctx.beginPath(); ctx.moveTo(batR, Y_WIRE); ctx.lineTo(wr, Y_WIRE); ctx.lineTo(wr, Y_T); ctx.stroke();
+    // Batterie: langer Strich = +
+    const plusLeft = fwd;
+    const drawPlate = (x, long) => { ctx.lineWidth = long ? 2.5 : 6; ctx.strokeStyle = C.text; ctx.beginPath(); ctx.moveTo(x, Y_WIRE - (long ? 20 : 11)); ctx.lineTo(x, Y_WIRE + (long ? 20 : 11)); ctx.stroke(); };
+    drawPlate(batL, plusLeft); drawPlate(batR, !plusLeft);
+    ctx.font = '700 15px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.bad; ctx.fillText('+', plusLeft ? batL - 14 : batR + 14, Y_WIRE - 22);
+    ctx.fillStyle = C['c-n']; ctx.fillText('−', plusLeft ? batR + 14 : batL - 14, Y_WIRE - 22);
+  }
+  // Strommesser
+  const ax = cx + half * 0.55;
+  ctx.lineWidth = 2; ctx.fillStyle = C.card; ctx.strokeStyle = C.text;
+  ctx.beginPath(); ctx.arc(ax, Y_WIRE, 14, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = C.text; ctx.font = '700 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('A', ax, Y_WIRE + 1);
+  ctx.font = FONTB; ctx.fillText('I = ' + si(S.I, 'A'), ax, Y_WIRE - 26);
+  ctx.fillText(Math.abs(U) < 1e-3 ? 'U = 0 V (kurzgeschlossen)' : 'U = ' + volt(U), cx, Math.abs(U) < 1e-3 ? Y_WIRE - 14 : Y_WIRE + 34);
+
+  // Stromfluss (technische Stromrichtung)
+  const Iabs = Math.abs(S.I);
+  const flowLevel = clamp01(Math.log10(Math.max(Iabs, 1e-30) / (M.Imax * 1e-6)) / 6);
+  if (P.anim) flowOff += dtRaw * (20 + 90 * flowLevel) * (S.I >= 0 ? 1 : -1);
+  if (flowLevel > 0.02 && Math.abs(U) >= 1e-3) {
+    ctx.save(); ctx.strokeStyle = C['c-cur']; ctx.lineWidth = 3; ctx.globalAlpha = 0.35 + 0.6 * flowLevel;
+    ctx.setLineDash([8, 10]); ctx.lineDashOffset = -flowOff;
+    ctx.beginPath(); ctx.moveTo(fwd ? batL - 10 : batR + 10, Y_WIRE);
+    if (fwd) { ctx.lineTo(wl, Y_WIRE); ctx.lineTo(wl, Y_T); ctx.moveTo(wr, Y_T); ctx.lineTo(wr, Y_WIRE); ctx.lineTo(batR + 10, Y_WIRE); }
+    else { ctx.lineTo(wr, Y_WIRE); ctx.lineTo(wr, Y_T); ctx.moveTo(wl, Y_T); ctx.lineTo(wl, Y_WIRE); ctx.lineTo(batL - 10, Y_WIRE); }
+    ctx.stroke(); ctx.restore();
+    ctx.fillStyle = C['c-cur']; ctx.strokeStyle = C['c-cur']; ctx.lineWidth = 2.5;
+    const ay = (Y_WIRE + Y_T) / 2;
+    if (fwd) { arrow(ctx, wl, ay - 14, wl, ay + 14, 9); arrow(ctx, wr, ay + 14, wr, ay - 14, 9); }
+    else { arrow(ctx, wr, ay - 14, wr, ay + 14, 9); arrow(ctx, wl, ay + 14, wl, ay - 14, 9); }
+    ctx.font = FONT; ctx.fillStyle = C['c-cur']; ctx.textAlign = 'left';
+    ctx.fillText('I', wl + 8, ay); ctx.textAlign = 'right'; ctx.fillText('I', wr - 8, ay);
+  }
+
+  // Schaltzeichen
+  const sx = x1 - 34, sy = 18;
+  ctx.strokeStyle = C.text; ctx.fillStyle = C.text; ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.moveTo(sx - 30, sy); ctx.lineTo(sx - 9, sy); ctx.moveTo(sx + 9, sy); ctx.lineTo(sx + 30, sy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx - 9, sy - 9); ctx.lineTo(sx + 9, sy); ctx.lineTo(sx - 9, sy + 9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(sx + 9, sy - 9); ctx.lineTo(sx + 9, sy + 9); ctx.stroke();
+  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.muted;
+  ctx.fillText('A (p)', sx - 26, sy + 16); ctx.fillText('K (n)', sx + 26, sy + 16);
+
+  // ---- Kristall ----
+  ctx.fillStyle = C['c-metal']; ctx.fillRect(x0 - 12, Y_T - 4, 12, Y_B - Y_T + 8); ctx.fillRect(x1, Y_T - 4, 12, Y_B - Y_T + 8);
+  ctx.fillStyle = C['c-p-bg']; ctx.fillRect(x0, Y_T, cx - x0, Y_B - Y_T);
+  ctx.fillStyle = C['c-n-bg']; ctx.fillRect(cx, Y_T, x1 - cx, Y_B - Y_T);
+  ctx.fillStyle = C['c-rlz']; ctx.globalAlpha = 0.9; ctx.fillRect(bL, Y_T, bR - bL, Y_B - Y_T); ctx.globalAlpha = 1;
+  // Ionengitter
+  const drawIons = (lN, side) => {
+    const spc = Math.max(10, 34 - 4.6 * (lN - 14));
+    const rows = Math.max(1, Math.floor((Y_B - Y_T - 6) / spc));
+    const yoff = Y_T + (Y_B - Y_T - (rows - 1) * spc) / 2;
+    const col = side < 0 ? C['c-p'] : C['c-n'];
+    const sz = Math.min(8, spc * 0.55);
+    for (let i = 0; ; i++) {
+      const x = cx + side * (i + 0.5) * spc;
+      if (side < 0 ? x < x0 + 3 : x > x1 - 3) break;
+      const inRlz = side < 0 ? x >= bL : x <= bR;
+      ctx.globalAlpha = inRlz ? 1 : 0.18;
+      for (let j = 0; j < rows; j++) {
+        const y = yoff + j * spc + ((i % 2) ? spc * 0.25 : -spc * 0.25) * 0;
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.strokeRect(x - sz / 2, y - sz / 2, sz, sz);
+        ctx.beginPath(); ctx.moveTo(x - sz * 0.3, y); ctx.lineTo(x + sz * 0.3, y);
+        if (side > 0) { ctx.moveTo(x, y - sz * 0.3); ctx.lineTo(x, y + sz * 0.3); }
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  };
+  drawIons(P.lNA, -1); drawIons(P.lND, 1);
+  // Grenzen
+  ctx.setLineDash([5, 4]); ctx.strokeStyle = C.axis; ctx.lineWidth = 1.3;
+  [bL, bR].forEach(x => { ctx.beginPath(); ctx.moveTo(x, Y_T - 4); ctx.lineTo(x, Y_B + 4); ctx.stroke(); });
+  ctx.setLineDash([]);
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.strokeRect(x0 + .5, Y_T + .5, x1 - x0 - 1, Y_B - Y_T - 1);
+  ctx.strokeStyle = C.axis; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(cx, Y_T); ctx.lineTo(cx, Y_B); ctx.stroke(); ctx.setLineDash([]);
+
+  // Gleichgewichts-RLZ als Geisterlinien
+  if (Math.abs(U) >= 1e-3) {
+    const s0 = stateAt(M, 0), gl = X(Math.max(-1, -s0.xp / Lv)), gr = X(Math.min(1, s0.xn / Lv));
+    ctx.strokeStyle = C.accent; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.2; ctx.setLineDash([2, 3]);
+    [gl, gr].forEach(x => { ctx.beginPath(); ctx.moveTo(x, Y_B - 22); ctx.lineTo(x, Y_B + 8); ctx.stroke(); });
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+  }
+
+  // Ladungsträger
+  for (const p of parts) drawCarrier(ctx, p.t, X(p.u), cryY(p.v), p.mode === 'inj' ? 1 : 0);
+  for (const q of trans) { ctx.globalAlpha = 1 - q.fade / 0.5; drawCarrier(ctx, q.t, X(q.u), cryY(q.v), 1); }
+  ctx.globalAlpha = 1;
+  for (const f of flashes) {
+    const a = 1 - f.age / 0.6, r = 4 + f.age * 34;
+    const grd = ctx.createRadialGradient(X(f.u), cryY(f.v), 0, X(f.u), cryY(f.v), r);
+    const col = f.brk ? '239,68,68' : '253,224,71';
+    grd.addColorStop(0, `rgba(${col},${0.95 * a})`); grd.addColorStop(1, `rgba(${col},0)`);
+    ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(X(f.u), cryY(f.v), r, 0, 7); ctx.fill();
+  }
+
+  // E-Feld-Pfeil
+  ctx.fillStyle = C['c-field']; ctx.strokeStyle = C['c-field']; ctx.lineWidth = 2.5;
+  const fy = Y_T - 12;
+  if (bR - bL > 26) { arrow(ctx, bR - 3, fy, bL + 3, fy, 9); }
+  else { arrow(ctx, bR + 20, fy, bL - 4, fy, 8); }
+  ctx.font = FONTB; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('E', (bL + bR) / 2, fy - 6);
+
+  // Beschriftung unten
+  const ly = Y_B + 22;
+  ctx.font = '700 13px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = C['c-p']; ctx.fillText('p-Gebiet · Anode', (x0 + Math.max(x0 + 60, bL)) / 2, ly);
+  ctx.fillStyle = C['c-n']; ctx.fillText('n-Gebiet · Kathode', (Math.min(x1 - 60, bR) + x1) / 2, ly);
+  ctx.strokeStyle = C.text; ctx.fillStyle = C.text; ctx.lineWidth = 1.3;
+  const dy = Y_B + 44;
+  if (bR - bL > 12) { arrow(ctx, (bL + bR) / 2, dy, bL, dy, 6); arrow(ctx, (bL + bR) / 2, dy, bR, dy, 6); }
+  else { arrow(ctx, bL - 18, dy, bL, dy, 6); arrow(ctx, bR + 18, dy, bR, dy, 6); }
+  ctx.font = FONTB; ctx.textAlign = 'center';
+  ctx.fillText('Raumladungszone w = ' + um(S.w), cx, dy + 16);
+  if (Math.abs(U) >= 1e-3) { ctx.fillStyle = C.accent; ctx.font = FONT; ctx.fillText('(gepunktet: w₀ = ' + um(stateAt(M, 0).w) + ' bei U = 0)', cx, dy + 31); }
+  // Maßstab
+  const pxPerCm = half / Lv;
+  let len = 10 ** Math.floor(Math.log10(Lv * 0.4)); if (len * pxPerCm < 40) len *= 5; else if (len * 2 * pxPerCm < 120) len *= 2;
+  const sbx = x1 - len * pxPerCm, sby = h - 10;
+  ctx.strokeStyle = C.muted; ctx.lineWidth = 2; ctx.beginPath();
+  ctx.moveTo(sbx, sby - 4); ctx.lineTo(sbx, sby); ctx.lineTo(x1, sby); ctx.lineTo(x1, sby - 4); ctx.stroke();
+  ctx.fillStyle = C.muted; ctx.font = FONT; ctx.textAlign = 'right'; ctx.fillText(um(len), sbx - 6, sby - 2);
+}
+function drawCarrier(ctx, t, x, y, hi) {
+  if (t === 'h') {
+    ctx.fillStyle = C.card; ctx.strokeStyle = C['c-p']; ctx.lineWidth = hi ? 2.8 : 2;
+    ctx.beginPath(); ctx.arc(x, y, 4.6, 0, 7); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.fillStyle = C['c-n']; ctx.beginPath(); ctx.arc(x, y, hi ? 5 : 4.3, 0, 7); ctx.fill();
+  }
+  if (hi) { ctx.strokeStyle = C['c-cur']; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y, 7.5, 0, 7); ctx.stroke(); }
+}
+
+function loop(now) {
+  const dt = Math.min(0.05, (now - tPrev) / 1000); tPrev = now;
+  const g = geom();
+  if (P.anim) step(dt, g);
+  drawMain(dt);
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   Texte und Tabellen
+   ========================================================= */
+function updateTexts() {
+  const md = S.mode;
+  const badge = $('stateBadge');
+  const labels = { eq: ['Gleichgewicht', 'st-eq'], fwd: ['Durchlassrichtung', 'st-fwd'], rev: ['Sperrrichtung', 'st-rev'], brk: ['Durchbruch', 'st-brk'] };
+  badge.textContent = labels[md][0]; badge.className = 'state-badge ' + labels[md][1];
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === md));
+  $('uBig').textContent = 'U = ' + volt(S.U);
+  $('uMinLbl').textContent = '−' + num(M.Urev, 3) + ' V';
+  $('uMaxLbl').textContent = '+' + fix(M.fwdMax, 2) + ' V';
+  $('naLbl').textContent = sci(M.NA, 2) + ' cm⁻³';
+  $('ndLbl').textContent = sci(M.ND, 2) + ' cm⁻³';
+  $('tLbl').textContent = P.T + ' K (' + num(P.T - 273.15, 3) + ' °C)';
+  $('aLbl').textContent = num(10 ** P.lA, 2) + ' mm²';
+  $('mainInfo').textContent = `${M.m.name} · ${S.xp > S.xn * 1.05 ? 'RLZ reicht weiter ins p-Gebiet' : S.xn > S.xp * 1.05 ? 'RLZ reicht weiter ins n-Gebiet' : 'symmetrisch dotiert'}`;
+  const cmpCol = md === 'brk' ? 'rev' : md;
+  document.querySelectorAll('#cmpTable [data-c]').forEach(c => c.classList.toggle('on', c.dataset.c === cmpCol));
+
+  const ex = $('explain');
+  const lightSide = M.NA < M.ND ? 'p-Gebiet' : M.NA > M.ND ? 'n-Gebiet' : null;
+  if (md === 'eq') {
+    ex.innerHTML = `<p><b>Ohne äußere Spannung</b> diffundieren Löcher aus dem p-Gebiet und Elektronen aus dem n-Gebiet über die Grenzfläche und rekombinieren. Zurück bleiben die <b>ortsfesten Ionen</b>: negative Akzeptor-Ionen im p-Gebiet, positive Donator-Ionen im n-Gebiet.</p>
+      <ul><li>Diese <b>Raumladungszone</b> (Sperrschicht, w<sub>0</sub> = ${um(S.w)}) ist an freien Ladungsträgern verarmt.</li>
+      <li>Ihr elektrisches Feld (|E|<sub>max</sub> = ${num(S.Emax / 1e3, 3)} kV/cm) treibt die Ladungsträger zurück: <b>Diffusion und Feld (Drift) halten sich die Waage</b>.</li>
+      <li>Die Potentialdifferenz heißt <b>Diffusionsspannung U<sub>D</sub> = ${volt(M.UD)}</b>. Sie ist von außen nicht messbar, der Strom ist 0.</li>
+      ${lightSide ? `<li>Die RLZ dehnt sich überwiegend ins schwächer dotierte <b>${lightSide}</b> aus (gleiche Ladungsmenge auf beiden Seiten: N<sub>A</sub>·x<sub>p</sub> = N<sub>D</sub>·x<sub>n</sub>).</li>` : ''}</ul>`;
+  } else if (md === 'fwd') {
+    const weak = S.U < M.US * 0.85;
+    ex.innerHTML = `<p><b>Durchlassrichtung:</b> Pluspol an der Anode (p), Minuspol an der Kathode (n). Die äußere Spannung wirkt der Diffusionsspannung entgegen.</p>
+      <ul><li>Die Potentialschwelle sinkt auf U<sub>D</sub> − U = ${volt(S.Ue)}, die RLZ wird <b>schmaler</b>: w = ${um(S.w)} (statt ${um(stateAt(M, 0).w)}).</li>
+      <li>Majoritätsträger können die Schwelle überwinden, werden als Minoritätsträger in das andere Gebiet <b>injiziert</b> und rekombinieren dort (gelbe Blitze${M.m.name === 'Galliumarsenid' ? ' – bei GaAs wird dabei Licht abgegeben: Prinzip der LED' : ''}).</li>
+      <li>Der Strom steigt <b>exponentiell</b>: I = I<sub>S</sub>·(e<sup>U/U<sub>T</sub></sup> − 1) → aktuell <b>I = ${si(S.I, 'A')}</b>, r<sub>d</sub> = ${si(S.rd, 'Ω')}.</li>
+      <li>${weak ? `Noch unterhalb der Schleusenspannung U<sub>S</sub> ≈ ${volt(M.US)}: der Strom ist noch klein.` : `Oberhalb der Schleusenspannung U<sub>S</sub> ≈ ${volt(M.US)} leitet die Diode deutlich.`}</li>
+      ${M.fracN > 0.65 || M.fracN < 0.35 ? `<li>Wegen der unsymmetrischen Dotierung wird überwiegend in das schwach dotierte Gebiet injiziert (${num(100 * (M.fracN > 0.5 ? M.fracN : 1 - M.fracN), 2)} % ${M.fracN > 0.5 ? 'Elektronen' : 'Löcher'}).</li>` : ''}</ul>`;
+  } else if (md === 'rev') {
+    ex.innerHTML = `<p><b>Sperrrichtung:</b> Minuspol an der Anode (p), Pluspol an der Kathode (n). Die äußere Spannung verstärkt das Feld der Sperrschicht.</p>
+      <ul><li>Löcher werden zum Minuspol, Elektronen zum Pluspol gezogen – weg vom Übergang. Die RLZ wird <b>breiter</b>: w = ${um(S.w)} (w ~ √(U<sub>D</sub> + |U|)).</li>
+      <li>Die Potentialschwelle steigt auf U<sub>D</sub> + |U| = ${volt(S.Ue)}, |E|<sub>max</sub> = ${num(S.Emax / 1e3, 3)} kV/cm.</li>
+      <li>Es fließt nur ein winziger <b>Sperrstrom I = ${si(S.I, 'A')}</b>: Minoritätsträger, die thermisch erzeugt werden (Blitze in der RLZ), werden vom Feld abgesaugt. Er hängt kaum von U ab, aber stark von der Temperatur.</li>
+      <li>Die Sperrschicht wirkt wie ein Kondensator: C<sub>j</sub> = ε·A/w = ${si(S.Cj, 'F')} (Prinzip der Kapazitätsdiode).</li>
+      <li>Abstand zum Durchbruch: U<sub>BR</sub> ≈ ${volt(M.UBR)}.</li></ul>`;
+  } else {
+    ex.innerHTML = `<p><b>Durchbruch:</b> Die Sperrspannung überschreitet U<sub>BR</sub> ≈ ${volt(M.UBR)} – der Sperrstrom steigt schlagartig an (I = ${si(S.I, 'A')}).</p>
+      <ul><li>Mechanismus bei dieser Dotierung: <b>${M.mech}</b>.</li>
+      <li>Lawinendurchbruch: Ladungsträger werden im starken Feld so beschleunigt, dass sie durch Stoßionisation neue Elektron-Loch-Paare erzeugen (rote Blitze).</li>
+      <li>Zener-Effekt: Bei hoher Dotierung ist die RLZ so schmal, dass Elektronen direkt vom Valenz- ins Leitungsband tunneln.</li>
+      <li>Ohne Strombegrenzung wird die Diode zerstört (P = U·I). Z-Dioden nutzen den Durchbruch gezielt zur Spannungsstabilisierung.</li></ul>`;
+  }
+
+  // Kenngrößen
+  const rows = [
+    ['Material und Temperatur'],
+    ['Bandabstand W<sub>g</sub>', num(M.Eg, 4) + ' eV', 'Varshni: W<sub>g</sub>(T) = W<sub>g0</sub> − αT²/(T+β)'],
+    ['rel. Permittivität ε<sub>r</sub>', num(M.m.er, 3), ''],
+    ['Temperaturspannung U<sub>T</sub>', si(M.UT, 'V'), 'U<sub>T</sub> = k·T / e'],
+    ['Eigenleitungsdichte n<sub>i</sub>', sci(M.ni, 3) + ' cm⁻³', 'n<sub>i</sub> = √(N<sub>L</sub>N<sub>V</sub>)·e<sup>−W<sub>g</sub>/(2kT)</sup>'],
+    ['Ladungsträger (Gleichgewicht)'],
+    ['Löcher im p-Gebiet p<sub>p0</sub>', sci(M.pp0, 3) + ' cm⁻³', 'Majoritätsträger ≈ N<sub>A</sub>'],
+    ['Elektronen im p-Gebiet n<sub>p0</sub>', sci(M.np0, 3) + ' cm⁻³', 'Minoritätsträger: n<sub>i</sub>² / N<sub>A</sub>'],
+    ['Elektronen im n-Gebiet n<sub>n0</sub>', sci(M.nn0, 3) + ' cm⁻³', 'Majoritätsträger ≈ N<sub>D</sub>'],
+    ['Löcher im n-Gebiet p<sub>n0</sub>', sci(M.pn0, 3) + ' cm⁻³', 'Minoritätsträger: n<sub>i</sub>² / N<sub>D</sub>'],
+    ['Raumladungszone'],
+    ['Diffusionsspannung U<sub>D</sub>', volt(M.UD), 'U<sub>D</sub> = U<sub>T</sub>·ln(N<sub>A</sub>N<sub>D</sub> / n<sub>i</sub>²)', true],
+    ['Potentialschwelle U<sub>D</sub> − U', volt(S.Ue), 'Sperr: größer · Durchlass: kleiner', true],
+    ['Weite w', um(S.w), 'w = √(2ε(U<sub>D</sub>−U)/e · (N<sub>A</sub>+N<sub>D</sub>)/(N<sub>A</sub>N<sub>D</sub>))', true],
+    ['Anteil im p-Gebiet x<sub>p</sub>', um(S.xp), 'x<sub>p</sub> = w·N<sub>D</sub>/(N<sub>A</sub>+N<sub>D</sub>)'],
+    ['Anteil im n-Gebiet x<sub>n</sub>', um(S.xn), 'x<sub>n</sub> = w·N<sub>A</sub>/(N<sub>A</sub>+N<sub>D</sub>)'],
+    ['max. Feldstärke |E|<sub>max</sub>', num(S.Emax / 1e3, 3) + ' kV/cm', '|E|<sub>max</sub> = e·N<sub>D</sub>·x<sub>n</sub> / ε = 2(U<sub>D</sub>−U)/w', true],
+    ['Sperrschichtkapazität C<sub>j</sub>', si(S.Cj, 'F'), 'C<sub>j</sub> = ε·A / w', true],
+    ['Strom'],
+    ['Sättigungssperrstrom I<sub>S</sub>', si(M.Is, 'A'), 'I<sub>S</sub> = eAn<sub>i</sub>²(D<sub>n</sub>/(L<sub>n</sub>N<sub>A</sub>) + D<sub>p</sub>/(L<sub>p</sub>N<sub>D</sub>))'],
+    ['Diodenstrom I', si(S.I, 'A'), 'I = I<sub>S</sub>(e<sup>U/U<sub>T</sub></sup> − 1) + I<sub>gen/rek</sub>', true],
+    ['differentieller Widerstand r<sub>d</sub>', isFinite(S.rd) && S.rd > 0 ? si(S.rd, 'Ω') : '–', 'r<sub>d</sub> = dU/dI ≈ U<sub>T</sub> / I (Durchlass)', true],
+    ['Diffusionskapazität C<sub>d</sub>', S.Cd > 0 ? si(S.Cd, 'F') : '≈ 0', 'C<sub>d</sub> ≈ τ·I / U<sub>T</sub> (nur Durchlass)', true],
+    ['Schleusenspannung U<sub>S</sub>', volt(M.US), 'Spannung bei I = 1 mA'],
+    ['Durchbruchspannung U<sub>BR</sub>', '≈ ' + volt(M.UBR), M.mech],
+    ['Transport'],
+    ['Diffusionskonstanten D<sub>n</sub> / D<sub>p</sub>', num(M.Dn, 3) + ' / ' + num(M.Dp, 3) + ' cm²/s', 'Einstein: D = μ·U<sub>T</sub>'],
+    ['Diffusionslängen L<sub>n</sub> / L<sub>p</sub>', um(M.Ln) + ' / ' + um(M.Lp), 'L = √(D·τ), τ = ' + si(M.m.tau, 's')],
+  ];
+  $('kvTable').innerHTML = rows.map(r => r.length === 1 ? `<tr><th colspan="2">${r[0]}</th></tr>`
+    : `<tr class="${r[3] ? 'hot' : ''}"><td>${r[0]}${r[2] ? `<span class="f">${r[2]}</span>` : ''}</td><td class="v">${r[1]}</td></tr>`).join('');
+}
+
+function updateAll() { if (!C.text) return; updateTexts(); drawPlots(); drawIV(); }
+
+/* Start */
+(function init() {
+  let t = null; try { t = localStorage.getItem(themeKey); } catch (e) {}
+  if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.dataset.theme = t;
+  readColors();
+  M = buildModel(P); S = stateAt(M, 0); computeView();
+  updateAll(); initParticles();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(updateAll, 80); });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
